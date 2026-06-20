@@ -1,44 +1,81 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'screens/home_screen.dart';
 
-void main() => runApp(const ResponsiveApp());
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const ResponsiveApp());
+}
 
-class ResponsiveApp extends StatelessWidget {
+class ResponsiveApp extends StatefulWidget {
   const ResponsiveApp({super.key});
+
+  @override
+  State<ResponsiveApp> createState() => _ResponsiveAppState();
+}
+
+class _ResponsiveAppState extends State<ResponsiveApp> {
+  bool _isDarkMode = false;
+
+  void _toggleTheme() {
+    setState(() {
+      _isDarkMode = !_isDarkMode;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Responsive Portfolio',
-      theme: ThemeData(primarySwatch: Colors.teal),
-      home: const Home(),
-    );
-  }
-}
+      title: 'Smart Portfolio & Resume Builder',
+      debugShowCheckedModeBanner: false,
+      
+      // Light Theme
+      theme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.light,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.teal,
+          brightness: Brightness.light,
+          primary: Colors.teal.shade700,
+          secondary: Colors.teal.shade400,
+        ),
+        cardTheme: const CardThemeData(
+          color: Colors.white,
+          elevation: 2,
+        ),
+      ),
 
-class Home extends StatelessWidget {
-  const Home({super.key});
-  @override
-  Widget build(BuildContext context) {
-    final isWide = MediaQuery.of(context).size.width > 600;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Portfolio')),
-      drawer: isWide ? null : const Drawer(child: Center(child: Text('Menu'))),
-      body: Row(
-        children: [
-          if (isWide) Container(width: 200, color: Colors.grey[200], child: const Center(child: Text('Menu'))),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                const CircleAvatar(radius: 60, backgroundImage: AssetImage('assets/profile.jpg')),
-                const SizedBox(height: 12),
-                const Text('Raees Sajid Ali', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 8),
-                Card(child: ListTile(title: const Text('About'), subtitle: const Text('BSCS Student'))),
-                Card(child: ListTile(title: const Text('Projects'), subtitle: const Text('LearnHub, IMX'))),
-              ],
-            ),
-          )
-        ],
+      // Dark Theme
+      darkTheme: ThemeData(
+        useMaterial3: true,
+        brightness: Brightness.dark,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.teal,
+          brightness: Brightness.dark,
+          primary: Colors.teal.shade300,
+          secondary: Colors.teal.shade500,
+          background: const Color(0xFF121212),
+        ),
+        cardTheme: const CardThemeData(
+          color: Color(0xFF1E1E1E),
+          elevation: 2,
+        ),
+      ),
+
+      themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en', ''),
+      ],
+
+      home: HomeScreen(
+        onToggleTheme: _toggleTheme,
+        isDarkMode: _isDarkMode,
       ),
     );
   }
